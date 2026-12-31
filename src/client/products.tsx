@@ -14,7 +14,7 @@ const rules: { key: keyof Limits; name: string; unit?: string }[] = [
 export type LabelInfo = { id: string; name: string; maker: string; labelDate: string; seasons: string; read: string; link: string; linkIs: string; note: string };
 const lines = (s: string) => s.split("\n").map((x) => x.trim()).filter(Boolean);
 
-function ProductForm({ product: p, files, done }: { product?: ProductView; files: { id: string; name: string }[]; done: () => void }) {
+function ProductForm({ product: p, kept, files, done }: { product?: ProductView; /** Whom to ask when it was sprayed and this person is not an owner */ kept?: string; files: { id: string; name: string }[]; done: () => void }) {
   const { act, busy, error, note } = useAct();
   const [on, setOn] = useState<Set<string>>(new Set(Object.keys(p?.limits ?? {})));
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -22,7 +22,7 @@ function ProductForm({ product: p, files, done }: { product?: ProductView; files
     const form = e.currentTarget, d = new FormData(form), v = (k: string) => String(d.get(k) ?? "").trim();
     const limits = Object.fromEntries(rules.filter((r) => on.has(r.key)).map((r) => [r.key, { value: r.unit ? +v(`${r.key}-v`) : true, source: { quote: v(`${r.key}-q`), place: v(`${r.key}-p`) } }]));
     if (await act(async () => {
-      let file_id = v("file_id") || null;
+      let file_id = kept && p?.fileId ? p.fileId : v("file_id") || null;
       const file = d.get("file");
       if (file instanceof File && file.size) { const up = new FormData(); up.set("file", file); file_id = (await send<{ file: { id: string } }>("/api/files", up)).file.id; }
       await send(p ? `/api/products/${p.id}` : "/api/products", { name: v("name"), reg_no: v("reg_no"), label_date: v("label_date"), label_link: v("label_link"), file_id, limits, hurts: lines(v("hurts")), checks: lines(v("checks")) }, p ? "PATCH" : "POST");
@@ -57,18 +57,18 @@ function ProductForm({ product: p, files, done }: { product?: ProductView; files
       <p data-part="field"><label htmlFor="p-h">Crops that traces in the tank could hurt, one a line</label><textarea id="p-h" name="hurts" style={{ minHeight: "4rem" }} defaultValue={p?.hurts.join("\n")} /></p>
       <p data-part="field"><label htmlFor="p-c">What the operator must tick before starting, one a line</label><textarea id="p-c" name="checks" defaultValue={p?.checks.join("\n")} /></p>
       <p data-part="field"><label htmlFor="p-l">Link to the label</label><input id="p-l" name="label_link" type="url" defaultValue={p?.labelLink} /></p>
-      <div className="cols">
+      {kept && p?.fileId ? <p>This product was sprayed, so its label file stays. {kept}</p> : <div className="cols">
         <p data-part="field"><label htmlFor="p-f">Label file, PDF or photo</label><input id="p-f" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" /></p>
         {files.length > 0 && <p data-part="field"><label htmlFor="p-o">Or one you already uploaded</label><select id="p-o" name="file_id" defaultValue={p?.fileId ?? ""}><option value="">None</option>{files.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></p>}
-      </div>
+      </div>}
       <p role="alert">{error}</p><p role="status">{note}</p>
       <div className="row"><button type="submit" disabled={busy}>{p ? "Save product" : "Add product"}</button>{p && <button type="button" onClick={done}>Close</button>}</div>
     </form>
   );
 }
 
-export function Products({ products, files, library }: { products: ProductView[]; files: { id: string; name: string }[]; library: LabelInfo[] }) {
-  const { act, busy, error, note } = useAct(), [edit, setEdit] = useState<string | null>(null);
+export function Products({ products, kept, ask, files, library }: { products: ProductView[]; /** Products this person can't delete, and whom to ask */ kept: string[]; ask: [string, string]; files: { id: string; name: string }[]; library: LabelInfo[] }) {
+  const { act, busy, error, note } = useAct(), [edit, setEdit] = useState<string | null>(null), [sure, setSure] = useState<string | null>(null);
   const fresh = library.filter((l) => !products.some((p) => p.regNo === l.id));
   return (
     <>
@@ -77,14 +77,15 @@ export function Products({ products, files, library }: { products: ProductView[]
       <ul className="items">{products.map((p) => (
         <li key={p.id} className="item">
           <h2>{p.name}</h2>
-          {edit === p.id ? <ProductForm product={p} files={files} done={() => setEdit(null)} /> : <>
+          {edit === p.id ? <ProductForm product={p} kept={kept.includes(p.id) ? ask[1] : undefined} files={files} done={() => setEdit(null)} /> : <>
             <p>{[p.regNo && `EPA Reg. No. ${p.regNo}`, p.labelDate && `label dated ${p.labelDate}`].filter(Boolean).join(", ")} {p.labelLink && <a href={p.labelLink} rel="noreferrer" target="_blank">Read the label</a>} {p.fileId && <a href={`/api/files/${p.fileId}`} download>Download your copy</a>}</p>
             {Object.keys(p.limits).length ? <details><summary>{Object.keys(p.limits).length} limits{p.checks.length > 0 && `, ${p.checks.length} things to tick`}</summary>
               <div className="scroll"><table><thead><tr><th scope="col">Limit</th><th scope="col">The label&apos;s words</th></tr></thead><tbody>{rules.filter((r) => p.limits[r.key]).map((r) => { const x = p.limits[r.key]!; return <tr key={r.key}><td>{r.name}{r.unit && ` ${x.value} ${r.unit}`}</td><td>{x.source.quote || "Not entered"} <small>{x.source.place}</small></td></tr>; })}</tbody></table></div>
               {p.checks.length > 0 && <><h3>The operator ticks before starting</h3><ul>{p.checks.map((c) => <li key={c}>{c}</li>)}</ul></>}
               {p.hurts.length > 0 && <p>Traces could hurt: {p.hurts.join(", ")}.</p>}
             </details> : <p><strong>No limits entered, so the board can&apos;t check this product.</strong></p>}
-            <div className="row"><button type="button" onClick={() => setEdit(p.id)}>Change</button><button type="button" disabled={busy} onClick={() => act(async () => { await send(`/api/products/${p.id}`, {}, "DELETE"); return `${p.name} is deleted.`; })}>Delete</button></div>
+            <div className="row"><button type="button" onClick={() => setEdit(p.id)}>Change</button>{kept.includes(p.id) ? null : sure === p.id ? <span className="row" role="group" aria-label={`Delete ${p.name}?`}>This deletes {p.name}, its limits{p.fileId && " and its label file"}. Spray records stay. <button type="button" disabled={busy} onClick={() => act(async () => { await send(`/api/products/${p.id}`, {}, "DELETE"); return `${p.name} is deleted.`; })}>Yes, delete it</button><button type="button" autoFocus onClick={() => setSure(null)}>Keep it</button></span> : <button type="button" disabled={busy} onClick={() => setSure(p.id)}>Delete</button>}</div>
+            {kept.includes(p.id) && <p className="small">This product was sprayed. {ask[0]}</p>}
           </>}
         </li>
       ))}</ul>

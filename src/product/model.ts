@@ -5,7 +5,7 @@ import { defaults } from "../engine/types.ts";
 
 /** Rows as the database holds them. JSON columns are text. */
 export type BranchRow = { id: string; workspace_id: string; place: string; lat: number; lon: number; time_zone: string; road_mph: number; load_minutes: number; clean_minutes: number; rain_chance: number; downwind_angle: number; forecast_source: string; clock_shift: number; sample_step: number; alert_email: string; alerted: string };
-export type ProductRow = { id: string; name: string; reg_no: string; label_date: string; label_link: string; file_id: string | null; limits: string; hurts: string; checks: string };
+export type ProductRow = { id: string; name: string; reg_no: string; label_date: string; label_link: string; file_id: string | null; limits: string; hurts: string; checks: string; finished_at: string | null };
 export type FieldRow = { id: string; name: string; grower: string; lat: number; lon: number; acres: number; crop: string; neighbors: string; boundary: string | null; grid: string | null };
 export type RigRow = { id: string; name: string; operator: string; phone: string; acres_per_hour: number; day_start: number; day_end: number; lat: number | null; lon: number | null; at_time: number | null; tank: string; cleaned: number; off: number };
 export type JobRow = { id: string; number: string; field_id: string; products: string; acres: number; acres_done: number; rate: string; note: string; ready: number | null; due: number | null; priority: number; state: "open" | "started" | "done" | "cancelled"; pinned: string | null; rigs: string; held_until: number | null; held_why: string; updated_at: string };
