@@ -1,0 +1,89 @@
+{
+  "name": "Engenia",
+  "maker": "BASF",
+  "regNo": "7969-507",
+  "labelDate": "2026-02-06",
+  "read": "2026-12-31",
+  "seasons": "2026 and 2027",
+  "link": "https://bpb-us-w2.wpmucdn.com/u.osu.edu/dist/8/123350/files/2026/03/ENGENIA.pdf",
+  "linkIs": "Copy of the label hosted by Ohio State University Extension",
+  "hurts": [
+    "Soybeans",
+    "Cotton",
+    "Vegetables",
+    "Grapes",
+    "Tobacco"
+  ],
+  "hurtsNote": "Our starting list of crops that dicamba traces can injure. Dicamba-tolerant soybeans and cotton are not on it: enter those as 'DT soybeans' or 'DT cotton'. Check it against section 15 of the label.",
+  "limits": {
+    "windMin": {
+      "value": 3,
+      "quote": "DO NOT apply if wind speed is below 3 mph or above 10 mph.",
+      "page": 7
+    },
+    "windMax": {
+      "value": 10,
+      "quote": "DO NOT apply if wind speed is below 3 mph or above 10 mph.",
+      "page": 7
+    },
+    "dayHighMax": {
+      "value": 95,
+      "quote": "If temperatures are forecasted to be 95 °F or above either on the day of treatment or the day after treatment, DO NOT apply this product.",
+      "page": 8
+    },
+    "dayHighCaution": {
+      "value": 85,
+      "quote": "If temperatures are forecasted to be 85 to <95 °F on the day of treatment or the day after treatment, DO NOT treat more than 50% of the total number of dicamba-tolerant soybean AND dicamba-tolerant cotton acres managed by the grower within the county within one day.",
+      "page": 10
+    },
+    "noInversion": {
+      "value": true,
+      "quote": "DO NOT spray during a temperature inversion.",
+      "page": 7
+    },
+    "afterSunrise": {
+      "value": 60,
+      "quote": "Applications may only be made starting one hour after sunrise and ending two hours before sunset.",
+      "page": 7
+    },
+    "beforeSunset": {
+      "value": 120,
+      "quote": "Applications may only be made starting one hour after sunrise and ending two hours before sunset.",
+      "page": 7
+    },
+    "dryHours": {
+      "value": 4,
+      "quote": "Avoid making applications when rainfall is expected before the product has sufficient time to dry (minimum 4 hours).",
+      "page": 8
+    },
+    "bufferFt": {
+      "value": 240,
+      "quote": "the applicator must maintain a 240-foot downwind buffer between the last treated row and the nearest downwind field edge",
+      "page": 7
+    },
+    "noSensitiveDownwind": {
+      "value": true,
+      "quote": "DO NOT apply if sensitive plants are planted on an adjacent downwind field or area.",
+      "page": 10
+    },
+    "cleanBefore": {
+      "value": true,
+      "quote": "Ensure entire sprayer system is properly cleaned in accordance with Section 15.0 Equipment Cleanout before and after application.",
+      "page": 7
+    },
+    "cleanAfter": {
+      "value": true,
+      "quote": "Ensure entire sprayer system is properly cleaned in accordance with Section 15.0 Equipment Cleanout before and after application.",
+      "page": 7
+    }
+  },
+  "alsoCheck": [
+    "Soil is not saturated, and no rain that may exceed field capacity is forecast within 48 hours.",
+    "At least three runoff mitigation points, or the number your county needs.",
+    "Endangered species bulletin for the field.",
+    "Sensitive crop registry checked, and neighboring fields looked at.",
+    "Boom no more than 2 feet above the crop, and coarse or coarser droplets.",
+    "Required drift and volatility reducers are in the tank.",
+    "Training is current for everyone who applies it."
+  ]
+}
