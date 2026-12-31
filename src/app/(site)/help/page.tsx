@@ -9,6 +9,7 @@ const q: [string, [string, string][]][] = [
     ["I want a job at a certain time.", "Select the field's name, choose the rig and time, and lock it. The rest is planned around it. If the time is outside a limit you will see that, and so will the cab."],
     ["The forecast is old or missing.", "The Weather Service may be down. The board tries again by itself and will not plan on a forecast it read more than three hours ago. You can still use measured wind under What could start now once a forecast is back."],
     ["I entered a limit wrongly.", "Change it under Products. The board uses it at once. History shows who changed what, with the old and the new number."],
+    ["Why can't I delete this product?", "It was sprayed, so only an owner can delete it or change its label file. That stays so when the job is opened again. The Workspace page shows who the owners are. An owner can make a second person an owner there, for days away."],
     ["How do I get my data out?", "Workspace has a download with everything. Records can be downloaded on their own as a spreadsheet or PDF."],
   ]],
   ["In the cab", [
