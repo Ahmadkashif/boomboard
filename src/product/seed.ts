@@ -1,6 +1,6 @@
 import { checkReading, downwind } from "../engine/check.ts";
 import { at, nextDay } from "../engine/clock.ts";
-import { labels } from "../engine/labels.ts";
+import { checksIn, labels } from "../engine/labels.ts";
 import { sampleBase, sampleFields, sampleJobs, sampleProducts, sampleRigs, sampleTimeZone } from "../engine/samplework.ts";
 import { sampleForecast } from "../engine/sample.ts";
 import { onDay, sampleCleanouts, samplePast } from "../engine/samplepast.ts";
@@ -17,7 +17,7 @@ export const sampleDate = "2026-06-10";
 export async function seedSample({ id, data }: { id: string; data: Scoped }) {
   const ids = new Map<string, string>(), keep = (old: string, row: { id: string }) => ids.set(old, row.id);
   data.insert("branch", { place: "Sample branch near Ames, IA", ...sampleBase, time_zone: sampleTimeZone, forecast_source: "sample", clock_shift: at(sampleDate, 7 * 60, sampleTimeZone) - Date.now() });
-  for (const p of sampleProducts) keep(p.id, data.insert("product", { name: p.name, reg_no: p.regNo ?? "", label_date: p.labelDate ?? "", label_link: p.regNo ? labels[0].link : "", limits: p.limits, hurts: p.hurts, checks: p.regNo ? labels[0].alsoCheck : [] }));
+  for (const p of sampleProducts) keep(p.id, data.insert("product", { name: p.name, reg_no: p.regNo ?? "", label_date: p.labelDate ?? "", label_link: p.regNo ? labels[0].link : "", limits: p.limits, hurts: p.hurts, checks: p.regNo ? checksIn(labels[0], "Iowa") : [] }));
   for (const f of sampleFields) keep(f.id, data.insert("field", { name: f.name, grower: f.grower, lat: f.lat, lon: f.lon, acres: f.acres, crop: f.crop, neighbors: f.neighbors, boundary: f.boundary }));
   for (const r of sampleRigs) keep(r.id, data.insert("rig", { name: r.name, operator: r.operator, phone: r.phone, acres_per_hour: r.acresPerHour, tank: r.tank.productIds.map((x) => ids.get(x)), cleaned: r.tank.cleaned }));
   sampleJobs(sampleDate).forEach((j, i) => data.insert("job", { number: `S-${101 + i}`, field_id: ids.get(j.fieldId), products: j.productIds.map((x) => ids.get(x)), acres: j.acres, priority: j.priority, due: j.due, rate: j.productIds[0] === "p-dicamba" ? "12.8 fl oz an acre" : "Sample rate" }));
@@ -49,7 +49,7 @@ function yesterday(id: string, data: Scoped, ids: Map<string, string>) {
       const readings = p.readings.map((r) => { const t = onDay(day, r.at), m = { temp: r.temp, wind: r.wind, from: r.from, inversionSeen: false }; return { at: t, ...m, out: checkReading([product], field, { t, ...m }, { ...defaults, timeZone: sampleTimeZone }).map((x) => x.text) }; });
       const details: Details = { rig: rig.name, job: j.number, field: j.field.name, grower: j.field.grower ?? "", lat: j.field.lat, lon: j.field.lon, crop: j.field.crop, acres: j.field.acres, rate, timeZone: sampleTimeZone, products: [{ name: product.name, regNo: product.regNo ?? "", labelDate: product.labelDate ?? "", bufferFt: product.limits.bufferFt?.value }], downwind: downwind(field, first.from, defaults.downwindAngle).map((n) => n.name).join(", ") };
       const fix = p.correction && { text: p.correction, by: "Sample dispatcher", at: onDay(day, "17:10") };
-      data.insert("record", { job_id: job.id, rig_id: ids.get(rig.id), started: a, ended: b, acres: p.acres, operator: rig.operator, license: `SAMPLE-${p.rig + 1}`, nozzle: "Sample nozzle, size 04, 40 psi", readings, checked: label?.alsoCheck ?? [], forecast, details, stopped_why: p.stopped ?? "", corrections: fix ? [fix] : [] });
+      data.insert("record", { job_id: job.id, rig_id: ids.get(rig.id), started: a, ended: b, acres: p.acres, operator: rig.operator, license: `SAMPLE-${p.rig + 1}`, nozzle: "Sample nozzle, size 04, 40 psi", readings, checked: label ? checksIn(label, "Iowa") : [], forecast, details, stopped_why: p.stopped ?? "", corrections: fix ? [fix] : [] });
       log(a, rig.operator, "spraying.started", j.field.name, undefined, first);
       for (const r of readings.slice(1)) log(r.at, rig.operator, r.out.length ? "reading.outside" : "reading.added", j.field.name, undefined, r);
       log(b, rig.operator, p.stopped ? "spraying.stopped" : "spraying.finished", j.field.name, undefined, { acres: p.acres, why: p.stopped ?? "" });
@@ -61,6 +61,9 @@ function yesterday(id: string, data: Scoped, ids: Map<string, string>) {
     data.insert("cleanout", { rig_id: ids.get(rig.id), rig_name: rig.name, done_at: t, done_by: rig.operator, method, was });
     log(t, rig.operator, "tank.cleaned", rig.name, was, method);
   }
+  // Rig 2 still shows Engenia in its tank, so its history says how far Kim got.
+  const kim = sampleRigs[1];
+  log(onDay(day, "12:10"), kim.operator, "tank.flushed", kim.name, undefined, "Drained and boom flushed, full clean-out still to do");
   // the workspace itself was made before any of this
   db().prepare("update audit set at = ? where workspace_id = ?").run(new Date(start - 86400000 - (at(sampleDate, 7 * 60, sampleTimeZone) - Date.now())).toISOString(), id);
   for (const l of lines.sort((x, y) => x.t - y.t)) note(id, l.t, l.who, l.action, l.subject, l.before ?? null, l.after ?? null);

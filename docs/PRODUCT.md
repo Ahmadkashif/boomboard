@@ -39,7 +39,7 @@ Independent retailers with 3 to 20 rigs. The big dispatch suites are sold with b
 5. Forty jobs and eight rigs are planned in under two seconds on a laptop.
 6. Work orders come in by paste, CSV or form, with a screen to correct bad lines.
 7. The operator can do their whole part on a 360 px phone, and must record measured wind, direction and temperature to start. A reading outside the label stops the start.
-8. The spray record holds the readings, times, product, rate, operator and forecast copy, and comes out as CSV and PDF.
+8. The spray record holds the readings, times, product, rate, operator and forecast copy, and comes out as CSV and PDF. It says which of the label's records it does not hold.
 9. Forecasts come from the US National Weather Service behind an adapter. If it is down or old, the board says so and shows the age.
 10. One workspace can never see another's data.
 11. Plans are scored on past forecasts and the weather that really came, against planning without a forecast. The README and the site give the result, good or bad.
@@ -52,4 +52,5 @@ Independent retailers with 3 to 20 rigs. The big dispatch suites are sold with b
 - Aerial and drone work.
 - Places outside the United States. The forecast source covers the US only.
 - Checking runoff points, endangered species bulletins or training records. The board reminds; it does not check.
+- Keeping every record a label asks for. The spray record lists what it leaves out.
 - Blending, billing and inventory.

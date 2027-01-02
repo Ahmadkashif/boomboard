@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import { check, checkReading, cleanNeeded, downwind, Weather } from "../engine/check.ts";
+import { at, dayOf } from "../engine/clock.ts";
 import { withReading } from "../engine/nowcast.ts";
 import type { Forecast, Hour, Product, Reason, Step } from "../engine/types.ts";
 import { db } from "../server/db.ts";
@@ -11,7 +12,7 @@ import { type BranchRow, type CabIn, type Details, fieldOf, type FieldRow, type 
 import { useFor } from "./weather.ts";
 
 export type CabJob = { id: string; number: string; field: string; grower: string; crop: string; lat: number; lon: number; acres: number; rate: string; note: string; start: number; end: number; clean: string | null; tight: string[]; broken: string[]; buffer: number; neighbors: string[]; products: { id: string; name: string; regNo: string; limits: string[]; fileId: null }[]; checks: string[] };
-export type CabState = { rig: string; operator: string; branch: string; now: number; timeZone: string; sample: boolean; planMade: number | null; planBy: string; tank: string[]; cleaned: boolean; jobs: CabJob[]; spraying: { job: string; field: string; acres: number; started: number; readings: Reading[]; crop: string; limits: string[] } | null; done: { field: string; acres: number | null; ended: number | null }[] };
+export type CabState = { rig: string; operator: string; branch: string; now: number; timeZone: string; sample: boolean; planMade: number | null; planBy: string; tank: string[]; cleaned: boolean; jobs: CabJob[]; spraying: { job: string; field: string; acres: number; started: number; readings: Reading[]; crop: string; limits: string[] } | null; done: { field: string; acres: number | null; ended: number | null; /** False for work that ended before the last midnight */ today: boolean }[] };
 
 const list = (ids: string[], all: ProductView[]) => ids.map((id) => all.find((p) => p.id === id)).filter((p): p is ProductView => !!p);
 /** The limits an operator checks at the field, in words. */
@@ -37,6 +38,16 @@ function load(workspaceId: string, rig: RigRow) {
   return { b, data, now, products, running, plan, visits };
 }
 
+/** Work that ended since midnight at the branch. On a night shift also what was done before midnight, back to the last break of six hours. */
+function ofShift(records: RecordRow[], midnight: number, next: number): RecordRow[] {
+  let same = true;
+  return records.toReversed().filter((r) => {
+    same &&= next - r.ended! < 6 * 3600000;
+    next = Math.min(next, r.started);
+    return same || r.ended! >= midnight;
+  }).reverse();
+}
+
 /** What the phone in one cab shows: this rig's own jobs and nothing else from the branch. */
 export function cabState(workspaceId: string, workspaceName: string, rig: RigRow): CabState {
   const { b, data, now, products, running, plan, visits } = load(workspaceId, rig);
@@ -54,13 +65,12 @@ export function cabState(workspaceId: string, workspaceName: string, rig: RigRow
       checks: [...new Set(mix.flatMap((p) => [...p.checks, ...(p.limits.dayHighCaution ? [`Forecast high is under ${p.limits.dayHighCaution.value} °F, or the extra ${p.name} rule for warm days is met.`] : [])]))],
     });
   }
-  const dayStart = now - 14 * 3600000;
-  const recent = db().prepare("select * from record where workspace_id = ? and rig_id = ? and ended >= ? order by started").all(workspaceId, rig.id, dayStart) as RecordRow[];
+  const midnight = at(dayOf(now, b.time_zone), 0, b.time_zone), recent = ofShift(db().prepare("select * from record where workspace_id = ? and rig_id = ? and ended >= ? order by started").all(workspaceId, rig.id, midnight - 86400000) as RecordRow[], midnight, running?.started ?? now);
   const d = running && parse<Details>(running.details, {} as Details), runningJob = running?.job_id ? data.find<JobRow>("job", running.job_id) : undefined;
   return {
     rig: rig.name, operator: rig.operator, branch: workspaceName, now, timeZone: b.time_zone, sample: b.forecast_source === "sample", planMade: plan?.made ?? null, planBy: plan?.made_by ?? "", tank: tank.map((p) => p.name), cleaned: !!rig.cleaned, jobs,
     spraying: running && d ? { job: running.job_id ?? "", field: d.field, acres: runningJob?.acres ?? d.acres, started: running.started, readings: parse<Reading[]>(running.readings, []), crop: d.crop, limits: runningJob ? list(parse<string[]>(runningJob.products, []), products).flatMap((p) => limitWords(p).map((x) => `${p.name}: ${x}`)) : [] } : null,
-    done: recent.map((r) => ({ field: parse<Details>(r.details, {} as Details).field, acres: r.acres, ended: r.ended })),
+    done: recent.map((r) => ({ field: parse<Details>(r.details, {} as Details).field, acres: r.acres, ended: r.ended, today: r.ended! >= midnight })),
   };
 }
 

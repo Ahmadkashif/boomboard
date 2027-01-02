@@ -4,6 +4,7 @@ import type { BoardState } from "@/product/model";
 import { watchOnce } from "@/product/watch";
 import { forgetWaits, hoursIn } from "@/product/weather";
 import { PDFDocument } from "pdf-lib";
+import { nextDay } from "@/engine/clock";
 import { cabToken, farm, good, start, time } from "./farm";
 import { Browser, join, lastMail, type Person, signUp } from "./helpers";
 
@@ -96,6 +97,49 @@ test("spraying, a bad refill reading, stopping short, and the record in PDF and 
   expect(table).toContain("License should read L-2");
   expect((await p.get("/api/plan/file")).status).toBe(200);
   expect(await (await p.get("/api/plan/file?type=csv")).text()).toContain("rig,day,start");
+});
+
+test("done today starts at the branch's midnight, and a night shift keeps its evening work", async () => {
+  const p = await signUp(), f = await farm(p), rig = f.rigs[0];
+  const { cabState } = await import("@/product/cab");
+  const row = () => db().prepare("select * from rig where id = ?").get(rig) as Parameters<typeof cabState>[2];
+  const add = (field: string, started: number, ended: number) => db().prepare("insert into record (id, workspace_id, job_id, rig_id, started, ended, acres, operator, license, readings, details) values (?, ?, null, ?, ?, ?, 10, 'Pat Test', 'L-1', '[]', ?)").run(`${field}-${p.ws}`, p.ws, rig, started, ended, JSON.stringify({ field, timeZone: "America/Chicago", products: [] }));
+  const cab = (t: number) => { setClock(p, t); return cabState(p.ws, "Test", row()).done.map((d) => [d.field, d.today]); };
+  const office = async (t: number) => { setClock(p, t); return (await board(p)).today.map((x) => x.field); };
+  const next = nextDay("2026-06-10");
+  add("Morning", time(8), time(9)); add("Evening", time(20), time(21)); add("Across", time(23), time(0, 40, next));
+  // one in the morning: the evening's work is there, under its own name, and the morning's lies behind a long break
+  expect(cab(time(1, 0, next))).toEqual([["Evening", false], ["Across", true]]);
+  expect(await office(time(1, 0, next))).toEqual(["Across"]);
+  // seven in the morning, after a night's rest: only what ended today
+  expect(cab(time(7, 0, next))).toEqual([["Across", true]]);
+  expect(cab(time(7, 0, nextDay(next)))).toEqual([]);
+  expect(await office(time(7, 0, nextDay(next)))).toEqual([]);
+});
+
+test("a record says what its label asks for that it does not hold", async () => {
+  const { gapsOf, gapTitle } = await import("@/product/gaps");
+  const [known, other] = gapsOf({ products: [{ name: "Engenia", regNo: "7969-507", labelDate: "2026-02-06" }, { name: "Calm mix", regNo: "1-1", labelDate: "" }] });
+  expect(known.missing.map((x) => parseInt(x))).toEqual([5, 8, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 24]);
+  expect(gapTitle(known)).toBe("The Engenia label asks for 24 records. 13 of them are not here, or only in part");
+  expect([other.missing, gapTitle(other)]).toEqual([[], "We have not read what the Calm mix label asks you to keep. Check it yourself"]);
+  const b = new Browser();
+  await b.post("/api/sample");
+  const rows = await (await b.get("/api/records")).text();
+  expect(rows).toContain("13. Receipts for the product");
+  expect(rows).toContain("We have not read what the");
+});
+
+test("the state tick: general for everyone, with Iowa's date only in the sample", async () => {
+  const p = await signUp();
+  const { product } = await p.ok("POST", "/api/products", { from: "7969-507" });
+  expect(JSON.parse(product.checks).at(-1)).toBe("State rules checked in the last 7 days.");
+  expect(product.checks).not.toMatch(/Iowa|June 12/);
+  const b = new Browser();
+  await b.post("/api/sample");
+  const mine = ((await (await b.get("/api/products")).json()).products as { reg_no: string; checks: string }[]).find((x) => x.reg_no === "7969-507")!;
+  expect(JSON.parse(mine.checks)).toHaveLength(JSON.parse(product.checks).length);
+  expect(JSON.parse(mine.checks).at(-1)).toBe("State rules checked in the last 7 days. In Iowa in 2026 and 2027: not after June 12 or V4, whichever is first. (DTN, March 5, 2026)");
 });
 
 test("a clean-out from the cab is recorded and a held job waits", async () => {
@@ -206,6 +250,7 @@ test("the sample opens with finished and canceled work, and the records and hist
   const log = db().prepare("select at, action from audit where workspace_id = ? order by id").all(id) as { at: string; action: string }[];
   expect(log.length).toBeGreaterThan(20);
   expect(log.map((x) => x.at)).toEqual(log.map((x) => x.at).sort());
+  expect(n("select count(*) n from audit where workspace_id = ? and action = 'tank.flushed' and after like '%full clean-out still to do%'")).toBe(1);
   // every start was inside its limits, and only the later readings meant to be over are marked
   const starts = (db().prepare("select readings from record where workspace_id = ?").all(id) as { readings: string }[]).map((r) => JSON.parse(r.readings) as { out: string[] }[]);
   expect(starts.every((r) => r[0].out.length === 0)).toBe(true);

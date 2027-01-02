@@ -46,7 +46,7 @@ export async function boardState(workspaceId: string, { fetch = true, force = fa
   const fields = data.list<FieldRow>("field", { limit: 5000 }).filter((f) => used.has(f.id)).map(fieldOf);
   const w = forecasts(workspaceId, [...new Set(fields.map((f) => f.cell))], at(days[0], 0, tz) - 6 * 3600000, at(nextDay(days[1], 2), 0, tz), now, problem);
   const sent = latest(workspaceId, "sent"), draft = latest(workspaceId, "draft");
-  const records = db().prepare("select * from record where workspace_id = ? and (ended is null or started >= ?) order by started").all(workspaceId, at(today, 0, tz)) as RecordRow[];
+  const records = db().prepare("select * from record where workspace_id = ? and (ended is null or ended >= ?) order by started").all(workspaceId, at(today, 0, tz)) as RecordRow[];
   const open = new Set(jobs.filter((j) => j.state === "open").map((j) => j.id));
   const plan = sent ? sentOf(sent) : null;
   if (plan) plan.visits = plan.visits.filter((v) => open.has(v.jobId) && v.end > now - 12 * 3600000);

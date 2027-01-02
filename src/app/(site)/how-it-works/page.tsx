@@ -15,7 +15,7 @@ export default function Page() {
         <li><h2>Check it and use it</h2><p>You see the plan as a draft. When you use it, each cab phone shows its own fields in order.</p></li>
         <li><h2>Follow the weather</h2><p>The forecast is read again every hour. If a planned job no longer fits, the branch gets an email. Plan again to see what should move, keep what you want where it is, and send it out.</p></li>
         <li><h2>Use a gap when it opens</h2><p>A rig is idle, and someone measures less wind than forecast. Type in the reading, and see which fields are open now and how far away they are.</p></li>
-        <li><h2>Keep the record</h2><p>Every start, reading, stop and clean-out is saved with a name and time. Download it as PDF or as a spreadsheet. A mistake is corrected with a note, and the first entry stays.</p></li>
+        <li><h2>Keep the record</h2><p>Every start, reading, stop and clean-out is saved with a name and time. Download it as PDF or as a spreadsheet. A mistake is corrected with a note, and the first entry stays. Labels ask for more than this, such as receipts and proof of training. Each record lists what we know is missing.</p></li>
       </ol></section>
       <p><Link className="button main" href="/sign-up">Start a free month</Link></p>
     </main>

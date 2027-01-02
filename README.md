@@ -1,6 +1,6 @@
 # Boomboard
 
-A dispatch board for farm supply branches that run several sprayers. It plans which rig goes to which field and when, inside each product label's wind, heat, inversion, rain and time-of-day limits. When the forecast changes it shows what to move and why. Operators work from a link on the cab phone, and what they enter becomes the spray record.
+A dispatch board for farm supply branches that run several sprayers. It plans which rig goes to which field and when, inside each product label's wind, heat, inversion, rain and time-of-day limits. When the forecast changes it shows what to move and why. Operators work from a link on the cab phone, and what they enter becomes the spray record. That record does not hold everything a label asks for, and it lists what is missing.
 
 The licensed applicator always decides go or no-go.
 

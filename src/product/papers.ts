@@ -5,6 +5,7 @@ import { compass } from "../engine/place.ts";
 import { csv } from "../server/export.ts";
 import { scoped } from "../server/scoped.ts";
 import { boardState, needBranch } from "./board.ts";
+import { gapsOf, gapTitle } from "./gaps.ts";
 import { type Details, parse, type Reading, type RecordRow } from "./model.ts";
 
 /** The built-in PDF letters cover western European text only. Anything else becomes a question mark instead of an error. */
@@ -73,15 +74,19 @@ export async function recordPdf(r: RecordRow, branch: string) {
   } else p.text("No forecast was kept with this record.");
   const fixes = parse<{ text: string; by: string; at: number }[]>(r.corrections, []);
   if (fixes.length) { p.head("Corrections"); for (const c of fixes) p.text(`${stamp(c.at, tz)}, ${c.by}: ${c.text}`); }
-  p.y -= 10;
-  p.text("Labels and states ask for different records. Check this one against your label and state before you rely on it.", { size: 8, color: soft });
+  p.head("Not in this record");
+  for (const g of gapsOf(d)) {
+    p.text(`${gapTitle(g)}${g.asked ? ` (${g.place}):` : "."}`);
+    for (const x of g.missing) p.text(x, { x: 62, width: 500, size: 9, gap: 3 });
+  }
+  p.text("This record is not complete on its own. Keep the rest yourself, and check what your state asks for.", { bold: true });
   return p.save();
 }
 
 export function recordsCsv(workspaceId: string) {
   const rows = scoped(workspaceId).list<RecordRow>("record", { order: "started", limit: 100000 }).map((r) => {
     const d = parse<Details>(r.details, {} as Details), readings = parse<Reading[]>(r.readings, []), first = readings[0];
-    return { started: stamp(r.started, d.timeZone), finished: r.ended ? stamp(r.ended, d.timeZone) : "", applicator: r.operator, license: r.license, rig: d.rig, work_order: d.job, field: d.field, grower: d.grower, latitude: d.lat, longitude: d.lon, crop: d.crop, acres: r.acres, products: d.products.map((p) => p.name).join(" + "), epa_reg_no: d.products.map((p) => p.regNo).join(" + "), rate: d.rate, nozzle: r.nozzle, temp_f: first?.temp, wind_mph: first?.wind, wind_from_degrees: first?.from, readings: readings.length, readings_outside_limits: readings.filter((x) => x.out.length).length, stopped_why: r.stopped_why, corrections: parse<{ text: string }[]>(r.corrections, []).map((c) => c.text).join(" | ") };
+    return { started: stamp(r.started, d.timeZone), finished: r.ended ? stamp(r.ended, d.timeZone) : "", applicator: r.operator, license: r.license, rig: d.rig, work_order: d.job, field: d.field, grower: d.grower, latitude: d.lat, longitude: d.lon, crop: d.crop, acres: r.acres, products: d.products.map((p) => p.name).join(" + "), epa_reg_no: d.products.map((p) => p.regNo).join(" + "), rate: d.rate, nozzle: r.nozzle, temp_f: first?.temp, wind_mph: first?.wind, wind_from_degrees: first?.from, readings: readings.length, readings_outside_limits: readings.filter((x) => x.out.length).length, stopped_why: r.stopped_why, corrections: parse<{ text: string }[]>(r.corrections, []).map((c) => c.text).join(" | "), not_in_this_record: gapsOf(d).map((g) => `${gapTitle(g)}${g.missing.length ? `: ${g.missing.join("; ")}` : ""}.`).join(" ") };
   });
   return csv(Object.keys(rows[0] ?? { started: 0, finished: 0, applicator: 0, field: 0, acres: 0 }), rows);
 }

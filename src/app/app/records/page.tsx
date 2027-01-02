@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Correct } from "@/client/setup";
 import { clock, dayOf } from "@/engine/clock";
 import { compass } from "@/engine/place";
+import { gapsOf, gapTitle } from "@/product/gaps";
 import { type Details, parse, type Reading, type RecordRow } from "@/product/model";
 import { pageWorkspace } from "@/server/page";
 
@@ -16,7 +17,7 @@ export default async function Page({ searchParams }: PageProps<"/app/records">) 
   return (
     <>
       <div className="top"><h1>Spray records</h1><a className="button" href="/api/records" download>Download all as a spreadsheet</a></div>
-      <p>Each record is made in the cab when a field is sprayed. It can be corrected, never rewritten. Labels and states ask for different things, so check yours. The restricted-use record rule of the federal government, for one, sets its own list and keeping time.</p>
+      <p>Each record is made in the cab when a field is sprayed. It can be corrected, never rewritten. It does not hold everything a label or a state asks you to keep. Each one says what we know is missing. The restricted-use record rule of the federal government, for one, sets its own list and keeping time.</p>
       <form action="/app/records" style={{ marginBottom: "1rem" }}><p data-part="field"><label htmlFor="q">Find by field, grower, product or operator</label><input id="q" name="find" type="search" defaultValue={String(find)} /></p><button type="submit">Find</button></form>
       {!all.length && <p>{find ? "Nothing matches." : "No records yet. They appear when an operator starts a field from the cab phone."}</p>}
       <ul className="items">{all.slice(from, from + 50).map((r) => {
@@ -29,6 +30,7 @@ export default async function Page({ searchParams }: PageProps<"/app/records">) 
             {out.length > 0 && <p><strong>{out.length} {out.length === 1 ? "reading" : "readings"} outside the limits:</strong> {out.flatMap((y) => y.out).join(" ")}</p>}
             {fixes.map((f) => <p key={f.at}><strong>Corrected by {f.by}:</strong> {f.text}</p>)}
             <p><a href={`/api/records/${r.id}`} download>Download as PDF</a></p>
+            {gapsOf(d).map((g) => g.missing.length ? <details key={g.product}><summary>{gapTitle(g)}</summary><ul>{g.missing.map((m) => <li key={m}>{m}</li>)}</ul><p className="small">The numbers are those of the {g.place}.</p></details> : <p key={g.product} className="small">{gapTitle(g)}.</p>)}
             <Correct id={r.id} />
           </li>
         );

@@ -10,7 +10,8 @@ const q: [string, [string, string][]][] = [
     ["The forecast is old or missing.", "The Weather Service may be down. The board tries again by itself and will not plan on a forecast it read more than three hours ago. You can still use measured wind under What could start now once a forecast is back."],
     ["I entered a limit wrongly.", "Change it under Products. The board uses it at once. History shows who changed what, with the old and the new number."],
     ["Why can't I delete this product?", "It was sprayed, so only an owner can delete it or change its label file. That stays so when the job is opened again. The Workspace page shows who the owners are. An owner can make a second person an owner there, for days away."],
-    ["How do I get my data out?", "Workspace has a download with everything. Records can be downloaded on their own as a spreadsheet or PDF."],
+    ["How do I get my data out?", "Workspace has a download with everything in your workspace. Records can be downloaded on their own as a spreadsheet or PDF."],
+    ["Is the spray record all I have to keep?", "No. The Engenia label, for one, asks for 24 records, and 13 of them are missing from ours or only partly there. Receipts and proof of training are examples. Each record lists them. For a product whose label we have not read, we say so, and you check it yourself. Your state can ask for more."],
   ]],
   ["In the cab", [
     ["My phone says don't start.", "A number you entered is outside a limit, and the page names it. Wait, measure again, or press I can't start this one so the office can plan around it."],

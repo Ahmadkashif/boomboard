@@ -8,7 +8,7 @@ export const sampleTimeZone = "America/Chicago", sampleBase = { lat: 42.02, lon:
 export const sampleProducts: Product[] = [
   { id: "p-dicamba", name: "Engenia", regNo: labels[0].regNo, labelDate: labels[0].labelDate, limits: limitsOf(labels[0]), hurts: labels[0].hurts },
   { id: "p-corn", name: "Sample corn herbicide", limits: { windMax: { value: 15, source: s("Do not apply when wind is over 15 mph.") }, noInversion: { value: true, source: s("Do not apply during an inversion.") }, dryHours: { value: 2, source: s("Allow 2 hours to dry before rain.") } }, hurts: ["Soybeans"] },
-  { id: "p-fungicide", name: "Sample fungicide", limits: { windMax: { value: 10, source: s("Do not apply when wind is over 10 mph.") }, tempMax: { value: 90, source: s("Do not apply at 90 °F or above.") }, dryHours: { value: 1, source: s("Allow 1 hour to dry before rain.") } }, hurts: [] },
+  { id: "p-insecticide", name: "Sample insecticide", limits: { windMax: { value: 10, source: s("Do not apply when wind is over 10 mph.") }, tempMax: { value: 90, source: s("Do not apply at 90 °F or above.") }, dryHours: { value: 1, source: s("Allow 1 hour to dry before rain.") } }, hurts: [] },
 ];
 const beans = (bearing: number, name = "soybeans next door") => ({ name, bearing, kind: "sensitive" as const });
 type Row = [name: string, grower: string, dLat: number, dLon: number, acres: number, crop: string, product: string, neighbors: Field["neighbors"], priority?: 1 | 2 | 3];
@@ -21,13 +21,13 @@ const rows: Row[] = [
   ["Airport west", "Sample Grower C", -0.041, 0.012, 96, "Corn", "p-corn", []],
   ["Long quarter", "Sample Grower D", -0.078, -0.052, 149, "Corn", "p-corn", []],
   ["Silo field", "Sample Grower D", -0.061, -0.091, 72, "Corn", "p-corn", []],
-  ["Grandpa's", "Sample Grower E", 0.022, -0.103, 88, "Soybeans", "p-fungicide", []],
-  ["Triangle", "Sample Grower E", 0.058, -0.121, 37, "Soybeans", "p-fungicide", []],
+  ["Grandpa's", "Sample Grower E", 0.022, -0.103, 88, "Soybeans", "p-insecticide", []],
+  ["Triangle", "Sample Grower E", 0.058, -0.121, 37, "Soybeans", "p-insecticide", []],
   ["Mill road south", "Sample Grower F", -0.013, -0.142, 134, "DT soybeans", "p-dicamba", [], 1],
   ["Mill road north", "Sample Grower F", 0.009, -0.151, 80, "Corn", "p-corn", []],
   ["Big flat", "Sample Grower G", 0.101, 0.062, 156, "Corn", "p-corn", []],
-  ["Tile field", "Sample Grower G", 0.082, 0.094, 69, "Soybeans", "p-fungicide", []],
-  ["Bridge 40", "Sample Grower H", -0.082, 0.081, 38, "Soybeans", "p-fungicide", []],
+  ["Tile field", "Sample Grower G", 0.082, 0.094, 69, "Soybeans", "p-insecticide", []],
+  ["Bridge 40", "Sample Grower H", -0.082, 0.081, 38, "Soybeans", "p-insecticide", []],
   ["County line", "Sample Grower H", -0.101, 0.034, 121, "Corn", "p-corn", [], 3],
 ];
 /** A square-ish outline of the right size, tilted a little so the map looks like land. */
