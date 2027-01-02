@@ -5,7 +5,7 @@ import { pageWorkspace } from "@/server/page";
 
 export const metadata: Metadata = { title: "History" };
 
-const words: Record<string, string> = { "job.cancelled": "Job canceled", "invitation.cancelled": "Invitation canceled", "start.stopped": "Start refused, outside the limits", "reading.outside": "Reading outside the limits", "reading.added": "Reading added", "member.role": "Role changed", "alert.sent": "Forecast alert sent", "link.made": "Cab link made", "link.renewed": "Cab link replaced", "link.stopped": "Cab link stopped" };
+const words: Record<string, string> = { "job.cancelled": "Job canceled", "invitation.cancelled": "Invitation canceled", "start.stopped": "Start refused, outside the limits", "reading.outside": "Reading outside the limits", "reading.added": "Reading added", "member.role": "Role changed", "tank.flushed": "Tank drained, not cleaned out", "alert.sent": "Forecast alert sent", "link.made": "Cab link made", "link.renewed": "Cab link replaced", "link.stopped": "Cab link stopped" };
 const say = (a: string) => words[a] ?? a.charAt(0).toUpperCase() + a.slice(1).replace(".", " ");
 
 export default async function Page() {

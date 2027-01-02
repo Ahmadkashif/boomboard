@@ -37,7 +37,7 @@ export default function Home() {
             <h2>The operator measures, then starts</h2>
             <p>Each rig has a link that opens on the phone in its cab, with no account. The operator enters the wind, direction and temperature they measure and says if they see signs of an inversion. If a number is outside the limits, the field does not start.</p>
             <p>The tank matters too. If the last load could hurt the next crop, the field stays shut until a clean-out is recorded.</p>
-            <p>What they enter becomes the spray record, ready as a PDF or a spreadsheet.</p>
+            <p>What they enter becomes the spray record, ready as a PDF or a spreadsheet. It also lists what the label asks you to keep that is not in it.</p>
           </div>
         </section>
         <section>

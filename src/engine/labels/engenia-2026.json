@@ -84,6 +84,33 @@
     "Sensitive crop registry checked, and neighboring fields looked at.",
     "Boom no more than 2 feet above the crop, and coarse or coarser droplets.",
     "Required drift and volatility reducers are in the tank.",
-    "Training is current for everyone who applies it."
-  ]
+    "Training is current for everyone who applies it.",
+    "State rules checked in the last 7 days."
+  ],
+  "stateRules": {
+    "Iowa": {
+      "text": "In Iowa in 2026 and 2027: not after June 12 or V4, whichever is first.",
+      "source": "DTN, March 5, 2026",
+      "link": "https://www.dtnpf.com/agriculture/web/ag/crops/article/2026/03/05/states-impose-tighter-restrictions"
+    }
+  },
+  "records": {
+    "asked": 24,
+    "place": "section 7.4, pages 6 and 7",
+    "notHeld": [
+      { "n": 5, "text": "Total amount of the product applied" },
+      { "n": 8, "text": "On days of 85 to 95 F: the grower's tolerant acres in the county and the share treated" },
+      { "n": 11, "text": "Proof of dicamba training" },
+      { "n": 12, "text": "Whether the crop was up yet" },
+      { "n": 13, "text": "Receipts for the product and the two required additives" },
+      { "n": 14, "text": "A copy of the label with state rules and bulletins" },
+      { "n": 15, "text": "Name of the crop registry, and the dates it and the neighboring fields were checked" },
+      { "n": 16, "text": "What the 240 ft buffer took in, or why it was made smaller" },
+      { "n": 17, "text": "Date and method of the clean-outs. Those entered here are on the Records page, under Tank clean-outs" },
+      { "n": 18, "text": "Everything else in the tank, such as additives" },
+      { "n": 19, "text": "Name and rate of the volatility reducer" },
+      { "n": 20, "text": "Name and rate of the drift reducer" },
+      { "n": 24, "text": "How the runoff points were reached" }
+    ]
+  }
 }

@@ -2,7 +2,7 @@ import { start, day, from, to } from "./demo-work";
 import { sampleFields, sampleTimeZone as tz } from "@/engine/samplework";
 import { Axis, Key, Strip } from "./strip";
 
-const s = start(), show: [string, string][] = [["North 160", "Engenia, 3 to 10 mph"], ["Long quarter", "Sample corn herbicide, up to 15 mph"], ["Grandpa's", "Sample fungicide, up to 10 mph"]];
+const s = start(), show: [string, string][] = [["North 160", "Engenia, 3 to 10 mph"], ["Long quarter", "Sample corn herbicide, up to 15 mph"], ["Grandpa's", "Sample insecticide, up to 10 mph"]];
 /** One made-up day through three sets of limits, worked out by the same code as the board. */
 export const Strips = () => (
   <figure><figcaption>One windy day in June, through three sets of limits. The weather is made up.</figcaption>
